@@ -1666,6 +1666,7 @@
             yTail: -300
           });
         }
+        generated.sort((a, b) => a.beat - b.beat);
         return generated;
       }
 
@@ -1703,7 +1704,7 @@
         game.tiles = buildSongSchedule(song, 0);
         game.tiles.push(...buildSongSchedule(song, game.totalBaseBeats));
 
-        const { hitY, pxPerBeat } = getMetrics();
+        const { hitY, keyDockY, pxPerBeat } = getMetrics();
         const startLeadY = hitY - 95;
         for (const t of game.tiles) {
           const tileH = Math.max(104, t.durBeats * pxPerBeat * 0.86);
@@ -1828,18 +1829,13 @@
         }
 
         if (candidate) {
-          const tileHeight = candidate.yHead - candidate.yTail;
-          const tapTop = candidate.yTail - 34;
-          const tapBottom = candidate.yHead + 56;
-          if (hitY >= tapTop && hitY <= tapBottom) {
+          const { keyDockY } = getMetrics();
+          const tapTop = candidate.yTail - 44;
+          const tapBottom = candidate.yHead + 72;
+          if ((hitY >= tapTop && hitY <= tapBottom) ||
+              (candidate.yHead >= hitY - 210 && candidate.yTail <= keyDockY + 24)) {
             hitTile(candidate, lane, laneW, hitY);
             return candidate;
-          }
-          if (candidate.yHead > 0 && candidate.yHead < hitY + 60 && tileHeight > 0) {
-            if (candidate.yHead >= hitY - 190) {
-              hitTile(candidate, lane, laneW, hitY);
-              return candidate;
-            }
           }
         }
 
@@ -2169,10 +2165,10 @@
             }
           }
 
-          if (!t.hit && !t.missed && t.yTail > height - 10) {
+          if (!t.hit && !t.missed && t.yTail > keyDockY + 24) {
             t.missed = true;
             game.totalAttempted++;
-            triggerGameOver('You missed a tile!', t.lane, height - 45);
+            triggerGameOver('You missed a tile!', t.lane, keyDockY - 40);
             break;
           }
         }
