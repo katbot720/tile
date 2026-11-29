@@ -2110,7 +2110,7 @@
 
         if (game.mode !== 'playing') return;
 
-        const { hitY, pxPerBeat } = getMetrics();
+const { hitY, pxPerBeat, keyDockY } = getMetrics();
         const beatsPerSec = (game.song.bpm * game.speedMultiplier) / 60;
         const deltaBeats = beatsPerSec * dt;
 
